@@ -9,28 +9,15 @@
         .navbar-custom { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
         .card-modern { border: none; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
 
-<!--        @media print {-->
-<!--            body { background-color: #fff !important; }-->
-<!--            .no-print, nav, .btn { display: none !important; }-->
-<!--            .print-header {-->
-<!--                display: block !important;-->
-<!--                text-align: center;-->
-<!--                margin-bottom: 18px;-->
-<!--                border-bottom: 2px solid #000;-->
-<!--                padding-bottom: 10px;-->
-<!--            }-->
-<!--            .card-modern { box-shadow: none !important; border: none !important; padding: 0 !important; }-->
-<!--            table { font-size: 12px; width: 100% !important; }-->
-<!--        }-->
-@media print {
+        @media print {
             @page {
                 size: A4 portrait;
-                margin: 10mm;
+                margin: 0mm; /* Browser ke default header (URL/Date) aur footer (1/1) ko hatata hai */
             }
             body {
                 background-color: #fff !important;
                 margin: 0 !important;
-                padding: 0 !important;
+                padding: 12mm 10mm !important; /* Paper ke charo taraf proper margin dene ke liye */
             }
             .no-print, nav, .btn {
                 display: none !important;
@@ -66,6 +53,16 @@
                 padding: 4px 5px !important;
                 word-wrap: break-word !important;
                 white-space: normal !important;
+            }
+
+            /* Sirf Received Report print karne ke liye */
+            body.print-received-only #issuedSection {
+                display: none !important;
+            }
+
+            /* Sirf Issued Report print karne ke liye */
+            body.print-issued-only #receivedSection {
+                display: none !important;
             }
         }
     </style>
@@ -175,7 +172,7 @@
                 <tbody>
                 <tr th:each="item : ${rangeReport.receivedItems}">
                     <td th:text="${item.receiveDate}"></td>
-                    <td class="text-muted" th:text="${item.receiveEntryDate}"></td>
+                    <td class="text-muted" th:text="${item.receiveEntryDate != null ? #temporals.format(item.receiveEntryDate, 'dd-MM-yyyy hh:mm a') : ''}"></td>
                     <td class="fw-bold" th:text="${item.serialNumber}"></td>
                     <td th:text="${item.itemName + ' (' + item.modelNumber + ')'}"></td>
                     <td th:text="${item.sourceStore}"></td>
@@ -222,10 +219,10 @@
                 <tbody>
                 <tr th:each="item : ${rangeReport.issuedItems}">
                     <td th:text="${item.issueDate}"></td>
-                    <td class="text-muted" th:text="${item.issueEntryDate}"></td>
+                    <td class="text-muted" th:text="${item.issueEntryDate != null ? #temporals.format(item.issueEntryDate, 'dd-MM-yyyy hh:mm a') : ''}"></td>
                     <td class="fw-bold" th:text="${item.serialNumber}"></td>
                     <td th:text="${item.itemName + ' (' + item.modelNumber + ')'}"></td>
-                    <td><span class="badge bg-success text-dark border" th:text="${item.issuedToDepartment}"></span></td>
+                    <td><span class="badge bg-success text-white border" th:text="${item.issuedToDepartment}"></span></td>
                     <td th:text="${item.issuedByName + ' (' + item.issuedByEmpId + ')'}"></td>
                     <td th:text="${item.issueRemarks}"></td>
                 </tr>
@@ -241,24 +238,22 @@
 <script>
     function printSection(type) {
         const titleEl = document.getElementById('printReportTitle');
-        const receivedSec = document.getElementById('receivedSection');
-        const issuedSec = document.getElementById('issuedSection');
+        document.body.classList.remove('print-received-only', 'print-issued-only');
 
         if (type === 'received') {
             titleEl.innerText = 'RECEIVED STOCK REPORT';
-            receivedSec.style.display = 'block';
-            issuedSec.style.display = 'none';
+            document.body.classList.add('print-received-only');
         } else if (type === 'issued') {
             titleEl.innerText = 'ISSUED STOCK REPORT';
-            issuedSec.style.display = 'block';
-            receivedSec.style.display = 'none';
+            document.body.classList.add('print-issued-only');
         }
 
         window.print();
-
-        receivedSec.style.display = 'block';
-        issuedSec.style.display = 'block';
     }
+
+    window.addEventListener('afterprint', function() {
+        document.body.classList.remove('print-received-only', 'print-issued-only');
+    });
 
     function exportToExcel(tableId, filePrefix) {
         const table = document.getElementById(tableId);
@@ -271,7 +266,6 @@
         const endDate = document.getElementById('endDateInput').value || '';
         const fileName = filePrefix + "_" + startDate + "_to_" + endDate + ".xls";
 
-        // Table mein kitne columns hain, ye apne aap count karega (7 ya 6)
         const colCount = table.querySelectorAll('thead th').length || 7;
 
         const excelHTML = `
@@ -309,7 +303,7 @@
     }
 </script>
 
-<!-- Auto Logout after 5 Minutes of Inactivity -->
+<!-- Auto Logout after 15 Minutes of Inactivity -->
 <form id="autoLogoutForm" th:action="@{/logout}" method="post" style="display:none;"></form>
 <script>
     (function() {
@@ -325,12 +319,10 @@
             idleTimer = setTimeout(triggerLogout, IDLE_LIMIT);
         }
 
-        // माउस हिलाने, क्लिक करने, टाइप करने या स्क्रॉल करने पर टाइमर रीसेट होगा
         ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
             document.addEventListener(evt, resetIdleTimer, true);
         });
 
-        // पेज लोड होते ही टाइमर शुरू करें
         resetIdleTimer();
     })();
 </script>

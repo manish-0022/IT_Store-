@@ -8,6 +8,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
@@ -29,49 +30,36 @@ public class StoreService {
         return userRepo.findByUsername(username).orElseThrow(() -> new RuntimeException("Logged-in user not found"));
     }
 
-//    public StoreItem receiveItem(StoreItem item) {
-//        AppUser currentUser = getCurrentLoggedInUser();
-//        if (item.getReceiveDate() == null) {
-//            item.setReceiveDate(LocalDate.now());
-//        }
-//        item.setStatus("IN_STOCK");
-//        // ऑटोमैटिक एम्प्लॉई नाम और आईडी
-//        item.setReceivedByName(currentUser.getFullName());
-//        item.setReceivedByEmpId(currentUser.getEmployeeId());
-//        return itemRepo.save(item);
-//    }
-public StoreItem receiveItem(StoreItem item) {
-    if (itemRepo.findBySerialNumber(item.getSerialNumber().trim()).isPresent()) {
-        throw new RuntimeException("Serial Number '" + item.getSerialNumber() + "' already exists in the system!");
+    public StoreItem receiveItem(StoreItem item) {
+        if (itemRepo.findBySerialNumber(item.getSerialNumber().trim()).isPresent()) {
+            throw new RuntimeException("Serial Number '" + item.getSerialNumber() + "' already exists in the system!");
+        }
+        AppUser currentUser = getCurrentLoggedInUser();
+        if (item.getReceiveDate() == null) {
+            item.setReceiveDate(LocalDate.now());
+        }
+        item.setSerialNumber(item.getSerialNumber().trim());
+        item.setStatus("IN_STOCK");
+        item.setReceiveEntryDate(LocalDateTime.now()); // Aaj ki actual system entry date & time
+        item.setReceivedByName(currentUser.getFullName());
+        item.setReceivedByEmpId(currentUser.getEmployeeId());
+        return itemRepo.save(item);
     }
-    AppUser currentUser = getCurrentLoggedInUser();
-    if (item.getReceiveDate() == null) {
-        item.setReceiveDate(LocalDate.now());
-    }
-    item.setSerialNumber(item.getSerialNumber().trim());
-    item.setStatus("IN_STOCK");
-    item.setReceiveEntryDate(LocalDate.now()); // Aaj ki actual system entry date
-    item.setReceivedByName(currentUser.getFullName());
-    item.setReceivedByEmpId(currentUser.getEmployeeId());
-    return itemRepo.save(item);
-}
 
-
-    public StoreItem issueItem(Long itemId, String department, LocalDate issueDate, String issueRemarks) {
+    public StoreItem issueItem(String itemId, String department, LocalDate issueDate, String issueRemarks) {
         AppUser currentUser = getCurrentLoggedInUser();
         StoreItem item = itemRepo.findById(itemId)
                 .orElseThrow(() -> new RuntimeException("Item not found with ID: " + itemId));
 
         if (!"IN_STOCK".equals(item.getStatus())) {
-            throw new RuntimeException("This item has Been already issued");
+            throw new RuntimeException("This item has been already issued");
         }
 
         item.setStatus("ISSUED");
-        item.setIssueEntryDate(LocalDate.now()); // Aaj ki actual system entry date
+        item.setIssueEntryDate(LocalDateTime.now()); // Aaj ki actual system entry date & time
         item.setIssuedToDepartment(department);
         item.setIssueDate(issueDate != null ? issueDate : LocalDate.now());
         item.setIssueRemarks(issueRemarks);
-        // ऑटोमैटिक एम्प्लॉई नाम और आईडी
         item.setIssuedByName(currentUser.getFullName());
         item.setIssuedByEmpId(currentUser.getEmployeeId());
 
@@ -96,8 +84,8 @@ public StoreItem receiveItem(StoreItem item) {
         LocalDate end = ym.atEndOfMonth();
 
         Map<String, Object> report = new HashMap<>();
-        List<StoreItem> received = itemRepo.findByReceiveDateBetween(start, end);
-        List<StoreItem> issued = itemRepo.findByIssueDateBetween(start, end);
+        List<StoreItem> received = itemRepo.findReceivedBetween(start, end);
+        List<StoreItem> issued = itemRepo.findIssuedBetween("ISSUED", start, end);
         report.put("month", ym.toString());
         report.put("receivedCount", received.size());
         report.put("issuedCount", issued.size());
@@ -105,11 +93,10 @@ public StoreItem receiveItem(StoreItem item) {
         report.put("issuedItems", issued);
         return report;
     }
-
     public Map<String, Object> getDateRangeReport(LocalDate startDate, LocalDate endDate) {
         Map<String, Object> report = new HashMap<>();
-        List<StoreItem> received = itemRepo.findByReceiveDateBetween(startDate, endDate);
-        List<StoreItem> issued = itemRepo.findByIssueDateBetween(startDate, endDate);
+        List<StoreItem> received = itemRepo.findReceivedBetween(startDate, endDate);
+        List<StoreItem> issued = itemRepo.findIssuedBetween("ISSUED", startDate, endDate);
         report.put("startDate", startDate);
         report.put("endDate", endDate);
         report.put("receivedCount", received.size());

@@ -45,7 +45,7 @@ public class ApiController {
     // 3. आइटम इशू करें
     @PostMapping("/items/issue")
     public ResponseEntity<StoreItem> apiIssueItem(@RequestBody Map<String, String> payload) {
-        Long itemId = Long.parseLong(payload.get("itemId"));
+        String itemId = (payload.get("itemId"));
         String department = payload.get("department");
         LocalDate issueDate = payload.containsKey("issueDate") ? LocalDate.parse(payload.get("issueDate")) : LocalDate.now();
         String remarks = payload.getOrDefault("issueRemarks", "");

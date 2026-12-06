@@ -14,6 +14,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Controller
 public class AppController {
@@ -35,7 +39,9 @@ public class AppController {
  }
 
  @GetMapping("/login")
- public String login() { return "login"; }
+ public String login() {
+  return "login";
+ }
 
  @GetMapping("/")
  public String dashboard(Model model) {
@@ -52,26 +58,26 @@ public class AppController {
   model.addAttribute("currentUser", storeService.getCurrentLoggedInUser());
   return "receive";
  }
- // NAYA: Admin dwara galat Received ya Issued item delete karne ke liye
+
+ // Admin dwara galat Received ya Issued item delete karne ke liye
  @PostMapping("/items/delete/{id}")
- public String deleteStoreItem(@PathVariable Long id) {
+ public String deleteStoreItem(@PathVariable String id) {
   itemRepo.deleteById(id);
   return "redirect:/";
  }
 
-@PostMapping("/receive")
-public String saveReceivedItem(@ModelAttribute StoreItem item, Model model) {
- try {
-  storeService.receiveItem(item);
-  return "redirect:/";
- } catch (RuntimeException e) {
-  model.addAttribute("errorMessage", e.getMessage());
-  model.addAttribute("item", item);
-  model.addAttribute("currentUser", storeService.getCurrentLoggedInUser());
-  return "receive";
+ @PostMapping("/receive")
+ public String saveReceivedItem(@ModelAttribute StoreItem item, Model model) {
+  try {
+   storeService.receiveItem(item);
+   return "redirect:/";
+  } catch (RuntimeException e) {
+   model.addAttribute("errorMessage", e.getMessage());
+   model.addAttribute("item", item);
+   model.addAttribute("currentUser", storeService.getCurrentLoggedInUser());
+   return "receive";
+  }
  }
-}
-
 
  // --- ISSUE ITEM ---
  @GetMapping("/issue")
@@ -83,7 +89,7 @@ public String saveReceivedItem(@ModelAttribute StoreItem item, Model model) {
  }
 
  @PostMapping("/issue")
- public String processIssueItem(@RequestParam Long itemId,
+ public String processIssueItem(@RequestParam String itemId,
                                 @RequestParam String department,
                                 @RequestParam LocalDate issueDate,
                                 @RequestParam(required = false) String issueRemarks) {
@@ -100,16 +106,45 @@ public String saveReceivedItem(@ModelAttribute StoreItem item, Model model) {
 
  @PostMapping("/departments")
  public String addDepartment(@RequestParam String name) {
-  deptRepo.save(new Department(name));
+  deptRepo.save(new Department(name.trim()));
   return "redirect:/departments";
  }
 
- // NAYA: Admin dwara Department delete karne ke liye
+ // Bulk Import Departments (Excel se ek saath 642 departments paste karne ke liye)
+ @PostMapping("/departments/bulk")
+ public String addBulkDepartments(@RequestParam("bulkNames") String bulkNames) {
+  if (bulkNames == null || bulkNames.isBlank()) {
+   return "redirect:/departments";
+  }
+  String[] lines = bulkNames.split("\\r?\\n");
+  Set<String> existingNames = new HashSet<>();
+  deptRepo.findAll().forEach(d -> {
+   if (d.getName() != null) {
+    existingNames.add(d.getName().trim().toLowerCase());
+   }
+  });
+
+  List<Department> newDepts = new ArrayList<>();
+  for (String line : lines) {
+   String cleanName = line.replaceAll("\\s+", " ").trim();
+   if (!cleanName.isEmpty() && !existingNames.contains(cleanName.toLowerCase())) {
+    newDepts.add(new Department(cleanName));
+    existingNames.add(cleanName.toLowerCase());
+   }
+  }
+  if (!newDepts.isEmpty()) {
+   deptRepo.saveAll(newDepts);
+  }
+  return "redirect:/departments";
+ }
+
+ // Admin dwara Department delete karne ke liye
  @PostMapping("/departments/delete/{id}")
- public String deleteDepartment(@PathVariable Long id) {
+ public String deleteDepartment(@PathVariable String id) {
   deptRepo.deleteById(id);
   return "redirect:/departments";
  }
+
  // --- ADMIN ONLY: USER & PERMISSION MANAGEMENT ---
  @GetMapping("/users")
  public String manageUsers(Model model) {
@@ -126,9 +161,9 @@ public String saveReceivedItem(@ModelAttribute StoreItem item, Model model) {
   return "redirect:/users";
  }
 
- // NAYA: User Profile & Permissions Edit karne ke liye
+ // User Profile & Permissions Edit karne ke liye
  @PostMapping("/users/edit/{id}")
- public String editUser(@PathVariable Long id,
+ public String editUser(@PathVariable String id,
                         @RequestParam String fullName,
                         @RequestParam String employeeId,
                         @RequestParam String username,
@@ -143,7 +178,6 @@ public String saveReceivedItem(@ModelAttribute StoreItem item, Model model) {
   user.setRole(role);
   user.setCanReceive(canReceive);
   user.setCanIssue(canIssue);
-  // Agar admin naya password type kare tabhi password update ho, warna purana hi rahe
   if (password != null && !password.trim().isEmpty()) {
    user.setPassword(passwordEncoder.encode(password));
   }
@@ -151,11 +185,10 @@ public String saveReceivedItem(@ModelAttribute StoreItem item, Model model) {
   return "redirect:/users";
  }
 
- // NAYA: User Delete karne ke liye
+ // User Delete karne ke liye
  @PostMapping("/users/delete/{id}")
- public String deleteUser(@PathVariable Long id) {
+ public String deleteUser(@PathVariable String id) {
   AppUser currentUser = storeService.getCurrentLoggedInUser();
-  // Khud ko delete karne se bachane ke liye check
   if (!currentUser.getId().equals(id)) {
    userRepo.deleteById(id);
   }
@@ -163,7 +196,7 @@ public String saveReceivedItem(@ModelAttribute StoreItem item, Model model) {
  }
 
  @PutMapping("/users/{id}")
- public ResponseEntity<AppUser> apiUpdateUser(@PathVariable Long id, @RequestBody AppUser updated) {
+ public ResponseEntity<AppUser> apiUpdateUser(@PathVariable String id, @RequestBody AppUser updated) {
   AppUser user = userRepo.findById(id).orElseThrow();
   user.setFullName(updated.getFullName());
   user.setEmployeeId(updated.getEmployeeId());
@@ -177,7 +210,7 @@ public String saveReceivedItem(@ModelAttribute StoreItem item, Model model) {
  }
 
  @DeleteMapping("/users/{id}")
- public ResponseEntity<String> apiDeleteUser(@PathVariable Long id) {
+ public ResponseEntity<String> apiDeleteUser(@PathVariable String id) {
   userRepo.deleteById(id);
   return ResponseEntity.ok("User deleted successfully");
  }
@@ -197,6 +230,4 @@ public String saveReceivedItem(@ModelAttribute StoreItem item, Model model) {
   model.addAttribute("generated", isGenerated);
   return "reports";
  }
-
-
 }
