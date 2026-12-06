@@ -1,0 +1,11 @@
+com\hospital\itstore\repository\DepartmentRepository.class
+com\hospital\itstore\config\SecurityConfig.class
+com\hospital\itstore\model\StoreItem.class
+com\hospital\itstore\controller\ApiController.class
+com\hospital\itstore\model\Department.class
+com\hospital\itstore\repository\AppUserRepository.class
+com\hospital\itstore\service\StoreService.class
+com\hospital\itstore\controller\AppController.class
+com\hospital\itstore\repository\StoreItemRepository.class
+com\hospital\itstore\ItStoreApplication.class
+com\hospital\itstore\model\AppUser.class
