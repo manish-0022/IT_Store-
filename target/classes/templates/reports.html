@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Reports - IT Store</title>
+    <link rel="icon" type="image/jpeg" href="/logo.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
     <style>
-        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .navbar-custom { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
-        .card-modern { border: none; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 0mm; /* Browser ke default header (URL/Date) aur footer (1/1) ko hatata hai */
+                margin: 0mm;
             }
             body {
                 background-color: #fff !important;
                 margin: 0 !important;
-                padding: 12mm 10mm !important; /* Paper ke charo taraf proper margin dene ke liye */
+                padding: 12mm 10mm !important;
             }
             .no-print, nav, .btn {
                 display: none !important;
@@ -54,13 +54,9 @@
                 word-wrap: break-word !important;
                 white-space: normal !important;
             }
-
-            /* Sirf Received Report print karne ke liye */
             body.print-received-only #issuedSection {
                 display: none !important;
             }
-
-            /* Sirf Issued Report print karne ke liye */
             body.print-issued-only #receivedSection {
                 display: none !important;
             }
@@ -69,15 +65,7 @@
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom px-4 py-3 shadow-sm no-print">
-    <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
-        <img src="/logo.jpg" alt="MGUMST Logo" height="38" class="bg-white p-1 rounded me-2 shadow-sm">
-        <span>IT Store Management</span>
-    </a>
-    <div class="ms-auto">
-        <a href="/" class="btn btn-light btn-sm fw-semibold"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
-    </div>
-</nav>
+<div th:replace="~{fragments/layout :: navbar('reports')}"></div>
 
 <div class="container mt-4 mb-5">
     <!-- Print Only Header -->
@@ -89,9 +77,17 @@
     </div>
 
     <!-- Date Range Filter Card -->
-    <div class="card card-modern bg-white p-4 mb-4 no-print">
-        <h6 class="fw-bold text-secondary mb-3"><i class="bi bi-calendar-range me-2 text-primary"></i>Select Date Range for Stock Report</h6>
-        <form method="get" action="/reports" class="row g-3 align-items-end">
+    <div class="card card-modern p-4 mb-4 no-print anim-up">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-calendar-range me-2 text-primary"></i>Select Date Range for Stock Report</h6>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="preset-chip" data-range="today">Today</button>
+                <button type="button" class="preset-chip" data-range="week">Last 7 Days</button>
+                <button type="button" class="preset-chip" data-range="month">This Month</button>
+                <button type="button" class="preset-chip" data-range="prevMonth">Last Month</button>
+            </div>
+        </div>
+        <form id="reportFilterForm" method="get" action="/reports" class="row g-3 align-items-end">
             <div class="col-md-4">
                 <label class="form-label small fw-semibold">From Date *</label>
                 <input type="date" id="startDateInput" name="startDate" th:value="${startDate}" class="form-control" required>
@@ -101,7 +97,7 @@
                 <input type="date" id="endDateInput" name="endDate" th:value="${endDate}" class="form-control" required>
             </div>
             <div class="col-md-4">
-                <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                <button type="submit" class="btn btn-primary w-100 fw-semibold btn-anim">
                     <i class="bi bi-search me-1"></i>Generate Report
                 </button>
             </div>
@@ -110,29 +106,29 @@
 
     <!-- Summary Cards -->
     <div class="row g-4 mb-4 no-print">
-        <div class="col-md-6">
-            <div class="card card-modern bg-white p-4 border-top border-primary border-4">
+        <div class="col-md-6 anim-up anim-delay-1">
+            <div class="card stat-card p-4 border-top border-primary border-4">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <span class="text-muted small fw-semibold d-block">TOTAL RECEIVED STOCK</span>
-                        <h2 class="fw-bold text-primary mb-0" th:text="${rangeReport.receivedCount}">0</h2>
+                        <span class="text-muted small fw-bold d-block">TOTAL RECEIVED STOCK</span>
+                        <h2 class="fw-bold text-primary mb-0" data-countup th:text="${rangeReport.receivedCount}">0</h2>
                         <small class="text-muted" th:text="${startDate + ' to ' + endDate}"></small>
                     </div>
-                    <div class="bg-primary-subtle text-primary p-3 rounded-circle">
+                    <div class="stat-icon-box bg-primary-subtle text-primary">
                         <i class="bi bi-box-arrow-in-down fs-3"></i>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-6">
-            <div class="card card-modern bg-white p-4 border-top border-success border-4">
+        <div class="col-md-6 anim-up anim-delay-2">
+            <div class="card stat-card p-4 border-top border-success border-4">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <span class="text-muted small fw-semibold d-block">TOTAL ISSUED STOCK</span>
-                        <h2 class="fw-bold text-success mb-0" th:text="${rangeReport.issuedCount}">0</h2>
+                        <span class="text-muted small fw-bold d-block">TOTAL ISSUED STOCK</span>
+                        <h2 class="fw-bold text-success mb-0" data-countup th:text="${rangeReport.issuedCount}">0</h2>
                         <small class="text-muted" th:text="${startDate + ' to ' + endDate}"></small>
                     </div>
-                    <div class="bg-success-subtle text-success p-3 rounded-circle">
+                    <div class="stat-icon-box bg-success-subtle text-success">
                         <i class="bi bi-box-arrow-up-right fs-3"></i>
                     </div>
                 </div>
@@ -141,28 +137,32 @@
     </div>
 
     <!-- 1. RECEIVED STOCK REPORT SECTION -->
-    <div id="receivedSection" class="card card-modern bg-white p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <div id="receivedSection" class="card card-modern p-4 mb-4 anim-up anim-delay-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
             <h5 class="fw-bold text-primary mb-0">
                 <i class="bi bi-box-arrow-in-down me-2"></i>Received Stock Report (<span th:text="${startDate + ' to ' + endDate}"></span>)
             </h5>
-            <div class="d-flex gap-2">
-                <button type="button" onclick="exportToExcel('receivedTable', 'Received_Stock_Report')" class="btn btn-sm btn-outline-primary fw-semibold">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="search-pill-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="recReportSearch" class="form-control form-control-sm search-pill-input" placeholder="Filter received...">
+                </div>
+                <button type="button" onclick="exportToExcel('receivedTable', 'Received_Stock_Report')" class="btn btn-sm btn-outline-primary fw-semibold btn-anim">
                     <i class="bi bi-file-earmark-excel-fill me-1"></i>Export Excel
                 </button>
-                <button type="button" onclick="printSection('received')" class="btn btn-sm btn-primary fw-semibold">
-                    <i class="bi bi-printer-fill me-1"></i>Print Received Report
+                <button type="button" onclick="printSection('received')" class="btn btn-sm btn-primary fw-semibold btn-anim">
+                    <i class="bi bi-printer-fill me-1"></i>Print Received
                 </button>
             </div>
         </div>
         <div class="table-responsive">
-            <table id="receivedTable" class="table table-bordered table-hover align-middle">
+            <table id="receivedTable" class="table table-modern table-bordered table-hover align-middle">
                 <thead class="table-light">
                 <tr>
                     <th>Receive Date</th>
                     <th>Entry Date</th>
                     <th>Serial No</th>
-                    <th>Item Name & Model</th>
+                    <th>Item Name &amp; Model</th>
                     <th>Source Store</th>
                     <th>Vendor</th>
                     <th>Received By</th>
@@ -180,8 +180,11 @@
                     <td th:text="${item.receivedByName + ' (' + item.receivedByEmpId + ')'}"></td>
                     <td th:text="${item.remarks}"></td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(rangeReport.receivedItems)}">
-                    <td colspan="8" class="text-center text-muted py-3">Is date range mein koi item receive nahi hua.</td>
+                <tr th:if="${#lists.isEmpty(rangeReport.receivedItems)}" data-empty-row="true">
+                    <td colspan="8" class="text-center text-muted py-3">No items received in this date range.</td>
+                </tr>
+                <tr data-search-empty="true" data-empty-row="true" style="display:none;">
+                    <td colspan="8" class="text-center text-muted py-3">No matching received records.</td>
                 </tr>
                 </tbody>
             </table>
@@ -189,28 +192,32 @@
     </div>
 
     <!-- 2. ISSUED STOCK REPORT SECTION -->
-    <div id="issuedSection" class="card card-modern bg-white p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <div id="issuedSection" class="card card-modern p-4 anim-up anim-delay-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
             <h5 class="fw-bold text-success mb-0">
                 <i class="bi bi-box-arrow-up-right me-2"></i>Issued Stock Report (<span th:text="${startDate + ' to ' + endDate}"></span>)
             </h5>
-            <div class="d-flex gap-2">
-                <button type="button" onclick="exportToExcel('issuedTable', 'Issued_Stock_Report')" class="btn btn-sm btn-outline-success fw-semibold">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="search-pill-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="issReportSearch" class="form-control form-control-sm search-pill-input" placeholder="Filter issued...">
+                </div>
+                <button type="button" onclick="exportToExcel('issuedTable', 'Issued_Stock_Report')" class="btn btn-sm btn-outline-success fw-semibold btn-anim">
                     <i class="bi bi-file-earmark-excel-fill me-1"></i>Export Excel
                 </button>
-                <button type="button" onclick="printSection('issued')" class="btn btn-sm btn-success fw-semibold">
-                    <i class="bi bi-printer-fill me-1"></i>Print Issued Report
+                <button type="button" onclick="printSection('issued')" class="btn btn-sm btn-success fw-semibold btn-anim">
+                    <i class="bi bi-printer-fill me-1"></i>Print Issued
                 </button>
             </div>
         </div>
         <div class="table-responsive">
-            <table id="issuedTable" class="table table-bordered table-hover align-middle">
+            <table id="issuedTable" class="table table-modern table-bordered table-hover align-middle">
                 <thead class="table-light">
                 <tr>
                     <th>Issue Date</th>
                     <th>Entry Date</th>
                     <th>Serial No</th>
-                    <th>Item Name & Model</th>
+                    <th>Item Name &amp; Model</th>
                     <th>Issued To Dept</th>
                     <th>Issued By</th>
                     <th>Issue Remarks</th>
@@ -226,8 +233,11 @@
                     <td th:text="${item.issuedByName + ' (' + item.issuedByEmpId + ')'}"></td>
                     <td th:text="${item.issueRemarks}"></td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(rangeReport.issuedItems)}">
-                    <td colspan="7" class="text-center text-muted py-3">Is date range mein koi item issue nahi hua.</td>
+                <tr th:if="${#lists.isEmpty(rangeReport.issuedItems)}" data-empty-row="true">
+                    <td colspan="7" class="text-center text-muted py-3">No items issued in this date range.</td>
+                </tr>
+                <tr data-search-empty="true" data-empty-row="true" style="display:none;">
+                    <td colspan="7" class="text-center text-muted py-3">No matching issued records.</td>
                 </tr>
                 </tbody>
             </table>
@@ -235,7 +245,44 @@
     </div>
 </div>
 
+<div th:replace="~{fragments/layout :: commonOverlays}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 <script>
+    bindTableSearch('recReportSearch', 'receivedTable');
+    bindTableSearch('issReportSearch', 'issuedTable');
+
+    // Quick Date Range Presets
+    function fmtDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
+    document.querySelectorAll('.preset-chip[data-range]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const now = new Date();
+            let from = new Date(now);
+            let to = new Date(now);
+            const range = btn.getAttribute('data-range');
+
+            if (range === 'week') {
+                from.setDate(now.getDate() - 6);
+            } else if (range === 'month') {
+                from = new Date(now.getFullYear(), now.getMonth(), 1);
+            } else if (range === 'prevMonth') {
+                from = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                to = new Date(now.getFullYear(), now.getMonth(), 0);
+            }
+
+            document.getElementById('startDateInput').value = fmtDate(from);
+            document.getElementById('endDateInput').value = fmtDate(to);
+            document.getElementById('reportFilterForm').submit();
+        });
+    });
+
     function printSection(type) {
         const titleEl = document.getElementById('printReportTitle');
         document.body.classList.remove('print-received-only', 'print-issued-only');
@@ -257,15 +304,11 @@
 
     function exportToExcel(tableId, filePrefix) {
         const table = document.getElementById(tableId);
-        if (!table) {
-            alert("Table nahi mili!");
-            return;
-        }
+        if (!table) return;
 
         const startDate = document.getElementById('startDateInput').value || '';
         const endDate = document.getElementById('endDateInput').value || '';
         const fileName = filePrefix + "_" + startDate + "_to_" + endDate + ".xls";
-
         const colCount = table.querySelectorAll('thead th').length || 7;
 
         const excelHTML = `
@@ -300,32 +343,10 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+        if (window.showAppToast) {
+            window.showAppToast('Excel report downloaded!', 'bi-file-earmark-excel-fill text-success');
+        }
     }
 </script>
-
-<!-- Auto Logout after 15 Minutes of Inactivity -->
-<form id="autoLogoutForm" th:action="@{/logout}" method="post" style="display:none;"></form>
-<script>
-    (function() {
-        const IDLE_LIMIT = 15 * 60 * 1000;
-        let idleTimer;
-
-        function triggerLogout() {
-            document.getElementById('autoLogoutForm').submit();
-        }
-
-        function resetIdleTimer() {
-            clearTimeout(idleTimer);
-            idleTimer = setTimeout(triggerLogout, IDLE_LIMIT);
-        }
-
-        ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
-            document.addEventListener(evt, resetIdleTimer, true);
-        });
-
-        resetIdleTimer();
-    })();
-</script>
-
 </body>
 </html>

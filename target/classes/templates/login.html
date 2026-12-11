@@ -1,93 +1,132 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <title>IT Store Portal</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Store Portal — Sign In</title>
     <link rel="icon" type="image/jpeg" href="/logo.jpg">
-
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <style>
-        body {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        .login-card {
-            border: none;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-            width: 100%;
-            max-width: 400px;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
 </head>
 <body>
 
-<div class="card login-card bg-white p-4 p-md-5">
-    <div class="text-center mb-4">
-        <div class="mb-3">
-            <img src="/logo.jpg" alt="MGUMST Logo" height="80" class="mb-1">
-        </div>
-        <h4 class="fw-bold text-dark mb-1">IT MGH Store</h4>
-<!--        <p class="text-muted small">Sign in to manage inventory & issues</p>-->
-    </div>
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<canvas id="particleCanvas"></canvas>
 
-    <div th:if="${param.error}" class="alert alert-danger py-2 small text-center">
-        <i class="bi bi-exclamation-triangle-fill me-1"></i> Invalid username or password!
-    </div>
-    <div th:if="${param.logout}" class="alert alert-success py-2 small text-center">
-        <i class="bi bi-check-circle-fill me-1"></i> You have been logged out.
-    </div>
-
-    <form th:action="@{/login}" method="post">
-        <div class="mb-3">
-            <label class="form-label small fw-semibold text-secondary">Username</label>
-            <div class="input-group">
-                <span class="input-group-text bg-light"><i class="bi bi-person text-muted"></i></span>
-                <input type="text" name="username" class="form-control" placeholder="Enter username" required autofocus>
-            </div>
-        </div>
-        <div class="mb-4">
-            <label class="form-label small fw-semibold text-secondary">Password</label>
-            <div class="input-group">
-                <span class="input-group-text bg-light"><i class="bi bi-lock text-muted"></i></span>
-                <input type="password" name="password" class="form-control" placeholder="Enter password" required>
-            </div>
-        </div>
-        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3">
-            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
-        </button>
-    </form>
+<div class="floating-icons" aria-hidden="true">
+    <i class="bi bi-cpu float-icon"></i>
+    <i class="bi bi-pc-display float-icon"></i>
+    <i class="bi bi-hdd-network float-icon"></i>
+    <i class="bi bi-shield-lock float-icon"></i>
+    <i class="bi bi-box-seam float-icon"></i>
+    <i class="bi bi-router float-icon"></i>
 </div>
 
-<!-- Auto Logout after 5 Minutes of Inactivity -->
-<form id="autoLogoutForm" th:action="@{/logout}" method="post" style="display:none;"></form>
-<script>
-    (function() {
-        const IDLE_LIMIT = 15 * 60 * 1000;
-        let idleTimer;
+<div class="login-shell" id="loginShell">
+    <div class="showcase-panel">
+        <div class="status-pill">
+            <span class="pulse-dot"></span>
+            <span>Hospital IT Portal &bull; Active</span>
+        </div>
 
-        function triggerLogout() {
-            document.getElementById('autoLogoutForm').submit();
-        }
+        <div class="brand-hero">
+            <div class="logo-orbit">
+                <img src="/logo.jpg" alt="MGUMST Logo">
+            </div>
+            <h2 class="brand-title">IT MGH Store</h2>
+            <div class="typing-line">
+                <span id="typingText">Manage serialized IT inventory</span>
+                <span class="typing-cursor"></span>
+            </div>
+        </div>
 
-        function resetIdleTimer() {
-            clearTimeout(idleTimer);
-            idleTimer = setTimeout(triggerLogout, IDLE_LIMIT);
-        }
+        <div class="feature-list">
+            <div class="feature-chip">
+                <div class="feature-icon"><i class="bi bi-box-arrow-in-down"></i></div>
+                <div>
+                    <div class="fw-semibold text-white">Receiving &amp; Stock Control</div>
+                    <small class="text-white-50">Track every serialized device on entry</small>
+                </div>
+            </div>
+            <div class="feature-chip">
+                <div class="feature-icon"><i class="bi bi-building-check"></i></div>
+                <div>
+                    <div class="fw-semibold text-white">Department Issuing</div>
+                    <small class="text-white-50">Fast allocation across hospital units</small>
+                </div>
+            </div>
+            <div class="feature-chip">
+                <div class="feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                <div>
+                    <div class="fw-semibold text-white">Reports &amp; Audit Trail</div>
+                    <small class="text-white-50">Instant print-ready inventory logs</small>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        // माउस हिलाने, क्लिक करने, टाइप करने या स्क्रॉल करने पर टाइमर रीसेट होगा
-        ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
-            document.addEventListener(evt, resetIdleTimer, true);
-        });
+    <div class="form-panel">
+        <div class="mobile-brand">
+            <img src="/logo.jpg" alt="MGUMST Logo" class="mb-2">
+            <h4 class="fw-bold text-dark mb-0">IT MGH Store</h4>
+        </div>
 
-        // पेज लोड होते ही टाइमर शुरू करें
-        resetIdleTimer();
-    })();
-</script>
+        <div class="form-header">
+            <h3>Welcome Back</h3>
+            <p>Sign in with your IT Store credentials</p>
+        </div>
 
+        <div th:if="${param.error}" class="alert alert-danger py-2 px-3 small text-center alert-animated-error mb-3">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> Invalid username or password!
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success py-2 px-3 small text-center alert-animated-success mb-3">
+            <i class="bi bi-check-circle-fill me-1"></i> You have been logged out safely.
+        </div>
+
+        <form th:action="@{/login}" method="post" id="loginForm">
+            <div class="mb-3 stagger-1">
+                <label class="field-label" for="usernameInput">Username</label>
+                <div class="input-wrap">
+                    <span class="input-icon"><i class="bi bi-person-fill"></i></span>
+                    <input id="usernameInput" type="text" name="username" placeholder="Enter your username" required autofocus autocomplete="username">
+                </div>
+            </div>
+
+            <div class="mb-4 stagger-2">
+                <label class="field-label" for="passwordInput">Password</label>
+                <div class="input-wrap">
+                    <span class="input-icon"><i class="bi bi-lock-fill"></i></span>
+                    <input id="passwordInput" type="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                    <button type="button" class="toggle-pw-btn" id="togglePwBtn" aria-label="Toggle password visibility" title="Show / hide password">
+                        <i class="bi bi-eye" id="togglePwIcon"></i>
+                    </button>
+                </div>
+                <div class="caps-hint" id="capsHint">
+                    <i class="bi bi-capslock-fill"></i> Caps Lock is ON
+                </div>
+            </div>
+
+            <div class="stagger-3">
+                <button type="submit" class="btn-login" id="submitBtn">
+                    <span id="btnLabel"><i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Portal</span>
+                    <span id="btnSpinner" class="d-none">
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Signing In...
+                    </span>
+                </button>
+            </div>
+        </form>
+
+        <div class="portal-footer stagger-4">
+            <span><i class="bi bi-shield-check text-primary me-1"></i>Secured Session</span>
+            <span id="liveClock">--:--:--</span>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/login.js}"></script>
 </body>
 </html>

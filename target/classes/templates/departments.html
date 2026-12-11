@@ -1,73 +1,116 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Departments - IT Store</title>
+    <link rel="icon" type="image/jpeg" href="/logo.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <style>
-        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .navbar-custom { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
-        .card-modern { border: none; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom px-4 py-3 shadow-sm">
-    <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
-        <img src="/logo.jpg" alt="MGUMST Logo" height="38" class="bg-white p-1 rounded me-2 shadow-sm">
-        <span>IT Store Management</span>
-    </a>
-    <div class="ms-auto">
-        <a href="/" class="btn btn-light btn-sm fw-semibold"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
-    </div>
-</nav>
+<div th:replace="~{fragments/layout :: navbar('departments')}"></div>
 
 <div class="container mt-4 mb-5">
     <div class="row g-4">
-        <!-- Add Department Form -->
-        <div class="col-md-5">
-            <div class="card card-modern bg-white p-4">
-                <h5 class="fw-bold text-primary mb-3"><i class="bi bi-building-add me-2"></i>Add New Department</h5>
-                <form th:action="@{/departments}" method="post">
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Department Name *</label>
-                        <input type="text" name="name" placeholder="e.g. ICU, Pathology, Skill Lab" class="form-control" required>
+        <!-- Add / Bulk Import Department Card -->
+        <div class="col-lg-5 anim-up">
+            <div class="card card-modern p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-primary mb-0"><i class="bi bi-building-add me-2"></i>Add Departments</h5>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill" data-countup th:text="${#lists.size(departments)}">0</span>
+                </div>
+
+                <!-- Mode Switch Tabs -->
+                <ul class="nav nav-pills nav-fill bg-light p-1 rounded-pill mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active rounded-pill py-1 small fw-semibold" data-bs-toggle="pill" data-bs-target="#singleDeptTab" type="button">
+                            <i class="bi bi-plus-circle me-1"></i>Single Add
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill py-1 small fw-semibold" data-bs-toggle="pill" data-bs-target="#bulkDeptTab" type="button">
+                            <i class="bi bi-list-ul me-1"></i>Bulk Import
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Single Add -->
+                    <div class="tab-pane fade show active" id="singleDeptTab">
+                        <form th:action="@{/departments}" method="post" data-loading-submit="true">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Department Name *</label>
+                                <input type="text" name="name" placeholder="e.g. ICU, Pathology, Skill Lab" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 fw-semibold btn-anim">
+                                <i class="bi bi-plus-circle me-1"></i>Add Department
+                            </button>
+                        </form>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
-                        <i class="bi bi-plus-circle me-1"></i>Add Department
-                    </button>
-                </form>
+
+                    <!-- Bulk Add -->
+                    <div class="tab-pane fade" id="bulkDeptTab">
+                        <form th:action="@{/departments/bulk}" method="post" data-loading-submit="true">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Paste Department Names (one per line)</label>
+                                <textarea name="bulkNames" rows="5" class="form-control" placeholder="Cardiology&#10;Neurology&#10;NICU&#10;Pharmacy" required></textarea>
+                                <small class="text-muted">Duplicates are automatically skipped.</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 fw-semibold btn-anim">
+                                <i class="bi bi-cloud-upload me-1"></i>Import Departments
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
 
         <!-- Existing Departments List -->
-        <div class="col-md-7">
-            <div class="card card-modern bg-white p-4">
-                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-building-check text-primary me-2"></i>Hospital Departments</h5>
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-light">
+        <div class="col-lg-7 anim-up anim-delay-1">
+            <div class="card card-modern p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <h5 class="fw-bold text-dark mb-0"><i class="bi bi-building-check text-primary me-2"></i>Hospital Departments</h5>
+                        <span class="badge rounded-pill bg-light text-dark border" id="deptMatchCount" th:text="${#lists.size(departments)}">0</span>
+                    </div>
+                    <div class="search-pill-wrap">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="deptSearchInput" class="form-control form-control-sm search-pill-input" placeholder="Search departments...">
+                    </div>
+                </div>
+                <div class="table-responsive" style="max-height: 560px; overflow-y: auto;">
+                    <table id="deptTable" class="table table-modern table-hover align-middle">
+                        <thead class="table-light sticky-top">
                         <tr>
-                            <th style="width: 80px;"># ID</th>
+                            <th style="width: 90px;">#</th>
                             <th>Department Name</th>
                             <th class="text-end" sec:authorize="hasRole('ADMIN')">Action</th>
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:each="dept : ${departments}">
-                            <td class="text-muted fw-semibold" th:text="${dept.id}"></td>
-                            <td class="fw-bold"><i class="bi bi-dot text-primary fs-4 align-middle"></i><span th:text="${dept.name}"></span></td>
+                        <tr th:each="dept, iter : ${departments}">
+                            <td class="text-muted small fw-semibold" th:text="${iter.count}">1</td>
+                            <td class="fw-bold">
+                                <i class="bi bi-building text-primary opacity-75 me-2"></i>
+                                <span th:text="${dept.name}"></span>
+                            </td>
                             <td class="text-end" sec:authorize="hasRole('ADMIN')">
                                 <form th:action="@{'/departments/delete/' + ${dept.id}}" method="post" class="d-inline"
-                                      onsubmit="return confirm('Kya aap is department ko delete karna chahte hain?');">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                      data-confirm-delete="Are you sure you want to delete this department?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-anim">
                                         <i class="bi bi-trash"></i> Delete
                                     </button>
                                 </form>
                             </td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(departments)}">
-                            <td colspan="3" class="text-center text-muted py-3">Koi department add nahi kiya gaya hai.</td>
+                        <tr th:if="${#lists.isEmpty(departments)}" data-empty-row="true">
+                            <td colspan="3" class="text-center text-muted py-4">No departments added yet.</td>
+                        </tr>
+                        <tr data-search-empty="true" data-empty-row="true" style="display:none;">
+                            <td colspan="3" class="text-center text-muted py-4">No matching department found.</td>
                         </tr>
                         </tbody>
                     </table>
@@ -77,33 +120,12 @@
     </div>
 </div>
 
-<!-- Auto Logout after 5 Minutes of Inactivity -->
-<form id="autoLogoutForm" th:action="@{/logout}" method="post" style="display:none;"></form>
+<div th:replace="~{fragments/layout :: commonOverlays}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 <script>
-    (function() {
-        const IDLE_LIMIT = 15 * 60 * 1000;
-        let idleTimer;
-
-        function triggerLogout() {
-            document.getElementById('autoLogoutForm').submit();
-        }
-
-        function resetIdleTimer() {
-            clearTimeout(idleTimer);
-            idleTimer = setTimeout(triggerLogout, IDLE_LIMIT);
-        }
-
-        // माउस हिलाने, क्लिक करने, टाइप करने या स्क्रॉल करने पर टाइमर रीसेट होगा
-        ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
-            document.addEventListener(evt, resetIdleTimer, true);
-        });
-
-        // पेज लोड होते ही टाइमर शुरू करें
-        resetIdleTimer();
-    })();
+    bindTableSearch('deptSearchInput', 'deptTable', 'deptMatchCount');
 </script>
-
 </body>
-
-
 </html>

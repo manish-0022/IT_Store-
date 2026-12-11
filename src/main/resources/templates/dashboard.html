@@ -1,93 +1,86 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IT Store Dashboard</title>
+    <link rel="icon" type="image/jpeg" href="/logo.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <style>
-        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .navbar-custom { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
-        .stat-card { border: none; border-radius: 12px; transition: transform 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        .stat-card:hover { transform: translateY(-3px); }
-        .table-card { border: none; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom px-4 py-3 shadow-sm">
-    <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
-        <img src="/logo.jpg" alt="MGUMST Logo" height="38" class="bg-white p-1 rounded me-2 shadow-sm">
-        <span>IT Store Management</span>
-    </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navMenu">
-        <div class="navbar-nav me-auto ms-3 gap-2">
-            <a class="nav-link active fw-semibold" href="/"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
-            <a class="nav-link text-white" sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'PERM_RECEIVE')" href="/receive">
-                <i class="bi bi-box-arrow-in-down me-1"></i>Receive Item
-            </a>
-            <a class="nav-link text-white" sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'PERM_ISSUE')" href="/issue">
-                <i class="bi bi-box-arrow-up-right me-1"></i>Issue Item
-            </a>
-            <a class="nav-link text-white" href="/departments"><i class="bi bi-building me-1"></i>Departments</a>
-            <a class="nav-link text-warning fw-semibold" sec:authorize="hasRole('ADMIN')" href="/users">
-                <i class="bi bi-people-fill me-1"></i>Manage Users
-            </a>
-            <a class="nav-link text-info fw-semibold" sec:authorize="hasRole('ADMIN')" href="/reports">
-                <i class="bi bi-bar-chart-line-fill me-1"></i>Reports
-            </a>
-        </div>
-        <div class="d-flex align-items-center">
-            <span class="badge bg-light text-dark py-2 px-3 me-3 rounded-pill">
-                <i class="bi bi-person-badge text-primary me-1"></i>
-                <span th:text="${currentUser.fullName + ' (' + currentUser.employeeId + ')'}"></span>
-            </span>
-            <form th:action="@{/logout}" method="post">
-                <button class="btn btn-sm btn-danger rounded-pill px-3" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
-            </form>
-        </div>
-    </div>
-</nav>
+<div th:replace="~{fragments/layout :: navbar('dashboard')}"></div>
 
 <div class="container mt-4 mb-5">
+    <!-- Hero Greeting & Quick Actions -->
+    <div class="page-hero mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-7">
+                <div class="small text-info fw-semibold text-uppercase mb-1">
+                    <i class="bi bi-hospital me-1"></i>Mahatma Gandhi Hospital &bull; IT Store
+                </div>
+                <h4 class="fw-bold mb-1">
+                    Welcome back, <span th:text="${currentUser.fullName}">User</span>
+                </h4>
+                <p class="mb-0 opacity-75 small">
+                    Monitor available serialized stock, issue devices to hospital departments, and search inventory in real time.
+                </p>
+            </div>
+            <div class="col-lg-5 d-flex flex-wrap gap-2 justify-content-lg-end">
+                <a sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'PERM_RECEIVE')" href="/receive" class="btn btn-light btn-sm fw-semibold px-3 py-2 btn-anim">
+                    <i class="bi bi-box-arrow-in-down text-primary me-1"></i>Receive Item
+                </a>
+                <a sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'PERM_ISSUE')" href="/issue" class="btn btn-info text-dark btn-sm fw-semibold px-3 py-2 btn-anim">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Issue Item
+                </a>
+                <a sec:authorize="hasRole('ADMIN')" href="/reports" class="btn btn-outline-light btn-sm fw-semibold px-3 py-2 btn-anim">
+                    <i class="bi bi-bar-chart-line me-1"></i>Reports
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- Top Summary Cards -->
     <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="card stat-card bg-white p-3 border-start border-primary border-4">
+        <div class="col-md-4 anim-up anim-delay-1">
+            <div class="card stat-card p-3 border-start border-primary border-4 h-100">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="text-muted small mb-1 fw-semibold">AVAILABLE IN STORE</p>
-                        <h3 class="fw-bold text-primary mb-0" th:text="${#lists.size(inStockItems)}">0</h3>
+                        <p class="text-muted small mb-1 fw-bold">AVAILABLE IN STORE</p>
+                        <h2 class="fw-bold text-primary mb-0" data-countup th:text="${#lists.size(inStockItems)}">0</h2>
+                        <small class="text-muted">Ready for department issue</small>
                     </div>
-                    <div class="bg-primary-subtle p-3 rounded-circle text-primary">
+                    <div class="stat-icon-box bg-primary-subtle text-primary">
                         <i class="bi bi-box-seam fs-3"></i>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card stat-card bg-white p-3 border-start border-success border-4">
+        <div class="col-md-4 anim-up anim-delay-2">
+            <div class="card stat-card p-3 border-start border-success border-4 h-100">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="text-muted small mb-1 fw-semibold">TOTAL ISSUED ITEMS</p>
-                        <h3 class="fw-bold text-success mb-0" th:text="${#lists.size(issuedItems)}">0</h3>
+                        <p class="text-muted small mb-1 fw-bold">TOTAL ISSUED ITEMS</p>
+                        <h2 class="fw-bold text-success mb-0" data-countup th:text="${#lists.size(issuedItems)}">0</h2>
+                        <small class="text-muted">Allocated across departments</small>
                     </div>
-                    <div class="bg-success-subtle p-3 rounded-circle text-success">
+                    <div class="stat-icon-box bg-success-subtle text-success">
                         <i class="bi bi-check2-circle fs-3"></i>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card stat-card bg-white p-3 border-start border-warning border-4">
+        <div class="col-md-4 anim-up anim-delay-3">
+            <div class="card stat-card p-3 border-start border-warning border-4 h-100">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="text-muted small mb-1 fw-semibold">YOUR ACCESS ROLE</p>
-                        <h5 class="fw-bold text-dark mb-0" th:text="${currentUser.role}">STAFF</h5>
+                        <p class="text-muted small mb-1 fw-bold">YOUR ACCESS ROLE</p>
+                        <h4 class="fw-bold text-dark mb-1" th:text="${currentUser.role}">STAFF</h4>
+                        <span class="badge bg-light text-secondary border" th:text="${currentUser.employeeId}">EMP</span>
                     </div>
-                    <div class="bg-warning-subtle p-3 rounded-circle text-warning">
+                    <div class="stat-icon-box bg-warning-subtle text-warning">
                         <i class="bi bi-shield-lock fs-3"></i>
                     </div>
                 </div>
@@ -95,16 +88,41 @@
         </div>
     </div>
 
+    <!-- Quick View Switcher -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 anim-up anim-delay-3">
+        <div class="btn-group bg-white p-1 rounded-pill shadow-sm border" role="group" aria-label="Section filter">
+            <button type="button" class="btn btn-sm btn-primary filter-pill-btn" data-view="all">
+                <i class="bi bi-grid-fill me-1"></i>Show All
+            </button>
+            <button type="button" class="btn btn-sm btn-light filter-pill-btn" data-view="stock">
+                <i class="bi bi-boxes me-1 text-primary"></i>In Stock (<span th:text="${#lists.size(inStockItems)}">0</span>)
+            </button>
+            <button type="button" class="btn btn-sm btn-light filter-pill-btn" data-view="issued">
+                <i class="bi bi-send-check me-1 text-success"></i>Issued (<span th:text="${#lists.size(issuedItems)}">0</span>)
+            </button>
+        </div>
+        <small class="text-muted"><i class="bi bi-cursor me-1"></i>Tip: Click any serial badge to copy it</small>
+    </div>
+
     <!-- Available Stock Table -->
-    <div class="card table-card bg-white p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-boxes text-primary me-2"></i>Available Stock (In IT Store)</h5>
-            <a sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'PERM_RECEIVE')" href="/receive" class="btn btn-sm btn-primary">
-                <i class="bi bi-plus-lg me-1"></i>Receive New Item
-            </a>
+    <div id="stockSection" class="card table-card p-4 mb-4 anim-up anim-delay-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <h5 class="fw-bold text-dark mb-0"><i class="bi bi-boxes text-primary me-2"></i>Available Stock (In IT Store)</h5>
+                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle" id="stockMatchCount" th:text="${#lists.size(inStockItems)}">0</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="search-pill-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="stockSearchInput" class="form-control form-control-sm search-pill-input" placeholder="Search serial, item, model, vendor...">
+                </div>
+                <a sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'PERM_RECEIVE')" href="/receive" class="btn btn-sm btn-primary btn-anim px-3">
+                    <i class="bi bi-plus-lg me-1"></i>Receive New
+                </a>
+            </div>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table id="stockTable" class="table table-modern table-hover align-middle">
                 <thead class="table-light">
                 <tr>
                     <th>Serial No</th>
@@ -120,25 +138,36 @@
                 </thead>
                 <tbody>
                 <tr th:each="item : ${inStockItems}">
-                    <td><span class="badge bg-dark" th:text="${item.serialNumber}"></span></td>
+                    <td>
+                        <span class="badge bg-dark serial-copy-badge" th:attr="data-copy=${item.serialNumber}" title="Click to copy serial">
+                            <span th:text="${item.serialNumber}"></span>
+                            <i class="bi bi-copy opacity-75" style="font-size:0.7rem;"></i>
+                        </span>
+                    </td>
                     <td class="fw-bold" th:text="${item.itemName}"></td>
                     <td th:text="${item.modelNumber}"></td>
-                    <td><span class="badge bg-info-subtle text-info border border-info" th:text="${item.sourceStore}"></span></td>
+                    <td><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" th:text="${item.sourceStore}"></span></td>
                     <td th:text="${item.vendorName}"></td>
                     <td th:text="${item.receiveDate}"></td>
                     <td class="small" th:text="${item.receivedByName + ' (' + item.receivedByEmpId + ')'}"></td>
                     <td class="text-muted small" th:text="${item.remarks}"></td>
                     <td class="text-end" sec:authorize="hasRole('ADMIN')">
                         <form th:action="@{'/items/delete/' + ${item.id}}" method="post" class="d-inline"
-                              onsubmit="return confirm('Kya aap is item ko permanently delete karna chahte hain?');">
-                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Delete Item">
+                              data-confirm-delete="Are you sure you want to permanently delete this stock item?">
+                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2 btn-anim" title="Delete Item">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </form>
                     </td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(inStockItems)}">
-                    <td colspan="9" class="text-center text-muted py-4">Abhi store mein koi item stock mein nahi hai.</td>
+                <tr th:if="${#lists.isEmpty(inStockItems)}" data-empty-row="true">
+                    <td colspan="9" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-4 d-block mb-1 opacity-50"></i>
+                        No items currently in stock.
+                    </td>
+                </tr>
+                <tr data-search-empty="true" data-empty-row="true" style="display:none;">
+                    <td colspan="9" class="text-center text-muted py-4">No matching stock items found.</td>
                 </tr>
                 </tbody>
             </table>
@@ -146,15 +175,24 @@
     </div>
 
     <!-- Issued Items Table -->
-    <div class="card table-card bg-white p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-send-check text-success me-2"></i>Issued Items History</h5>
-            <a sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'PERM_ISSUE')" href="/issue" class="btn btn-sm btn-success">
-                <i class="bi bi-arrow-up-right-circle me-1"></i>Issue Item
-            </a>
+    <div id="issuedSection" class="card table-card p-4 anim-up anim-delay-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <h5 class="fw-bold text-dark mb-0"><i class="bi bi-send-check text-success me-2"></i>Issued Items History</h5>
+                <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle" id="issuedMatchCount" th:text="${#lists.size(issuedItems)}">0</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="search-pill-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="issuedSearchInput" class="form-control form-control-sm search-pill-input" placeholder="Search serial, item, department...">
+                </div>
+                <a sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'PERM_ISSUE')" href="/issue" class="btn btn-sm btn-success btn-anim px-3">
+                    <i class="bi bi-arrow-up-right-circle me-1"></i>Issue Item
+                </a>
+            </div>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table id="issuedTable" class="table table-modern table-hover align-middle">
                 <thead class="table-light">
                 <tr>
                     <th>Serial No</th>
@@ -169,7 +207,12 @@
                 </thead>
                 <tbody>
                 <tr th:each="item : ${issuedItems}">
-                    <td><span class="badge bg-secondary" th:text="${item.serialNumber}"></span></td>
+                    <td>
+                        <span class="badge bg-secondary serial-copy-badge" th:attr="data-copy=${item.serialNumber}" title="Click to copy serial">
+                            <span th:text="${item.serialNumber}"></span>
+                            <i class="bi bi-copy opacity-75" style="font-size:0.7rem;"></i>
+                        </span>
+                    </td>
                     <td class="fw-bold" th:text="${item.itemName}"></td>
                     <td><span class="badge bg-success" th:text="${item.issuedToDepartment}"></span></td>
                     <td th:text="${item.issueDate}"></td>
@@ -178,15 +221,21 @@
                     <td class="text-muted small" th:text="${item.issueRemarks}"></td>
                     <td class="text-end" sec:authorize="hasRole('ADMIN')">
                         <form th:action="@{'/items/delete/' + ${item.id}}" method="post" class="d-inline"
-                              onsubmit="return confirm('Kya aap is issued record ko permanently delete karna chahte hain?');">
-                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Delete Record">
+                              data-confirm-delete="Are you sure you want to permanently delete this issued record?">
+                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2 btn-anim" title="Delete Record">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </form>
                     </td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(issuedItems)}">
-                    <td colspan="8" class="text-center text-muted py-4">Abhi tak koi item issue nahi kiya gaya hai.</td>
+                <tr th:if="${#lists.isEmpty(issuedItems)}" data-empty-row="true">
+                    <td colspan="8" class="text-center text-muted py-4">
+                        <i class="bi bi-send fs-4 d-block mb-1 opacity-50"></i>
+                        No items have been issued yet.
+                    </td>
+                </tr>
+                <tr data-search-empty="true" data-empty-row="true" style="display:none;">
+                    <td colspan="8" class="text-center text-muted py-4">No matching issued records found.</td>
                 </tr>
                 </tbody>
             </table>
@@ -194,30 +243,31 @@
     </div>
 </div>
 
+<div th:replace="~{fragments/layout :: commonOverlays}"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-<!-- Auto Logout after Inactivity -->
-<form id="autoLogoutForm" th:action="@{/logout}" method="post" style="display:none;"></form>
+<script th:src="@{/js/app.js}"></script>
 <script>
-    (function() {
-        const IDLE_LIMIT = 15 * 60 * 1000;
-        let idleTimer;
+    bindTableSearch('stockSearchInput', 'stockTable', 'stockMatchCount');
+    bindTableSearch('issuedSearchInput', 'issuedTable', 'issuedMatchCount');
 
-        function triggerLogout() {
-            document.getElementById('autoLogoutForm').submit();
-        }
+    // Quick section filter switcher
+    document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-view]').forEach(b => {
+                b.classList.remove('btn-primary');
+                b.classList.add('btn-light');
+            });
+            btn.classList.remove('btn-light');
+            btn.classList.add('btn-primary');
 
-        function resetIdleTimer() {
-            clearTimeout(idleTimer);
-            idleTimer = setTimeout(triggerLogout, IDLE_LIMIT);
-        }
-
-        ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
-            document.addEventListener(evt, resetIdleTimer, true);
+            const view = btn.getAttribute('data-view');
+            const stock = document.getElementById('stockSection');
+            const issued = document.getElementById('issuedSection');
+            stock.style.display = (view === 'all' || view === 'stock') ? '' : 'none';
+            issued.style.display = (view === 'all' || view === 'issued') ? '' : 'none';
         });
-
-        resetIdleTimer();
-    })();
+    });
 </script>
 </body>
 </html>

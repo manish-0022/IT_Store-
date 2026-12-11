@@ -1,50 +1,50 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Issue Item - IT Store</title>
+    <link rel="icon" type="image/jpeg" href="/logo.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Searchable Dropdown (Tom Select - Bootstrap 5 Theme) -->
     <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
     <style>
-        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .navbar-custom { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
-        .card-modern { border: none; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-        .ts-dropdown { z-index: 1060 !important; max-height: 260px; }
-        .ts-control { border-radius: 0.375rem; padding: 0.375rem 0.75rem; }
+        .ts-dropdown { z-index: 1060 !important; max-height: 260px; border-radius: 12px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14); }
+        .ts-control { border-radius: 11px !important; border: 1.5px solid #cbd5e1 !important; padding: 0.56rem 0.85rem !important; }
     </style>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom px-4 py-3 shadow-sm">
-    <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
-        <img src="/logo.jpg" alt="MGUMST Logo" height="38" class="bg-white p-1 rounded me-2 shadow-sm">
-        <span>IT Store Management</span>
-    </a>
-    <div class="ms-auto">
-        <a href="/" class="btn btn-light btn-sm fw-semibold"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
-    </div>
-</nav>
+<div th:replace="~{fragments/layout :: navbar('issue')}"></div>
 
 <div class="container mt-4 mb-5">
-    <div class="card card-modern bg-white p-4 p-md-5 mx-auto" style="max-width: 900px;">
+    <div class="card card-modern p-4 p-md-5 mx-auto anim-up" style="max-width: 920px;">
         <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4">
             <div>
                 <h4 class="fw-bold text-success mb-1"><i class="bi bi-box-arrow-up-right me-2"></i>Issue Item to Department</h4>
-                <p class="text-muted small mb-0">Select an available item from store and assign to a department</p>
+                <p class="text-muted small mb-0">Search available serialized stock and allocate it to a hospital department</p>
             </div>
-            <span class="badge bg-success-subtle text-success border border-success py-2 px-3 rounded-pill mt-2 mt-md-0">
+            <span class="badge bg-success-subtle text-success border border-success-subtle py-2 px-3 rounded-pill mt-2 mt-md-0">
                 <i class="bi bi-person-badge-fill me-1"></i>
                 Issuing as: <strong th:text="${currentUser.fullName + ' (' + currentUser.employeeId + ')'}"></strong>
             </span>
         </div>
 
-        <form th:action="@{/issue}" method="post">
+        <div th:if="${#lists.isEmpty(inStockItems)}" class="alert alert-warning d-flex align-items-center justify-content-between rounded-3 mb-4">
+            <div>
+                <i class="bi bi-exclamation-circle-fill me-2"></i>
+                No items are currently available in stock to issue.
+            </div>
+            <a href="/receive" class="btn btn-sm btn-warning fw-semibold">Receive an Item First</a>
+        </div>
+
+        <form th:action="@{/issue}" method="post" data-loading-submit="true">
             <div class="row g-3">
                 <div class="col-md-5">
-                    <label class="form-label small fw-semibold">Select Item (Serial No - Name - Model) *</label>
-                    <select name="itemId" id="itemSelect" class="form-select" required>
-                        <option value="" disabled selected>-- Choose Available Item --</option>
+                    <label class="form-label small fw-semibold">Select Item (Search by Serial / Name / Model) *</label>
+                    <select name="itemId" id="itemSelect" class="form-select" placeholder="Search available item..." required>
+                        <option value="">-- Choose Available Item --</option>
                         <option th:each="item : ${inStockItems}" th:value="${item.id}"
                                 th:text="${item.serialNumber + ' — ' + item.itemName + ' (' + item.modelNumber + ')'}"></option>
                     </select>
@@ -60,7 +60,7 @@
 
                 <div class="col-md-3">
                     <label class="form-label small fw-semibold">Issue Date *</label>
-                    <input type="date" name="issueDate" class="form-control" required>
+                    <input type="date" id="issueDateInput" name="issueDate" class="form-control" required>
                 </div>
 
                 <div class="col-12">
@@ -69,54 +69,64 @@
                 </div>
             </div>
 
-            <div class="mt-4 pt-3 border-top d-flex gap-2">
-                <button type="submit" class="btn btn-success px-4 fw-semibold">
-                    <i class="bi bi-send-check me-1"></i>Confirm & Issue Item
+            <!-- Live Issue Summary Strip -->
+            <div id="issueSummaryBox" class="mt-4 p-3 rounded-3 bg-success-subtle border border-success-subtle small d-none">
+                <i class="bi bi-check2-circle text-success me-1"></i>
+                Ready to issue <strong id="sumItemText">item</strong> to <strong id="sumDeptText">department</strong>.
+            </div>
+
+            <div class="mt-4 pt-3 border-top d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-success px-4 fw-semibold btn-anim" th:disabled="${#lists.isEmpty(inStockItems)}">
+                    <i class="bi bi-send-check me-1"></i>Confirm &amp; Issue Item
                 </button>
-                <a href="/" class="btn btn-outline-secondary px-4">Cancel</a>
+                <a href="/" class="btn btn-outline-secondary px-4 btn-anim">Cancel</a>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Tom Select JS for Search Inside Dropdown -->
+<div th:replace="~{fragments/layout :: commonOverlays}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 <script>
-    new TomSelect("#departmentSelect", {
+    const issueDateEl = document.getElementById('issueDateInput');
+    if (issueDateEl && !issueDateEl.value) {
+        issueDateEl.value = new Date().toISOString().slice(0, 10);
+    }
+
+    const itemTS = new TomSelect("#itemSelect", {
+        create: false,
+        maxOptions: 500,
+        placeholder: "Search serial, item, or model...",
+        plugins: ['dropdown_input'],
+        sortField: { field: "text", direction: "asc" }
+    });
+
+    const deptTS = new TomSelect("#departmentSelect", {
         create: false,
         maxOptions: 700,
         placeholder: "Search department...",
-        plugins: ['dropdown_input'], // Dropdown ke upar search bar dikhane ke liye
-        sortField: {
-            field: "text",
-            direction: "asc"
-        }
+        plugins: ['dropdown_input'],
+        sortField: { field: "text", direction: "asc" }
     });
-</script>
 
-<!-- Auto Logout after 15 Minutes of Inactivity -->
-<form id="autoLogoutForm" th:action="@{/logout}" method="post" style="display:none;"></form>
-<script>
-    (function() {
-        const IDLE_LIMIT = 15 * 60 * 1000;
-        let idleTimer;
-
-        function triggerLogout() {
-            document.getElementById('autoLogoutForm').submit();
+    function updateSummary() {
+        const itemVal = itemTS.getValue();
+        const deptVal = deptTS.getValue();
+        const box = document.getElementById('issueSummaryBox');
+        if (itemVal && deptVal) {
+            document.getElementById('sumItemText').textContent = itemTS.options[itemVal]?.text || 'selected item';
+            document.getElementById('sumDeptText').textContent = deptVal;
+            box.classList.remove('d-none');
+        } else {
+            box.classList.add('d-none');
         }
+    }
 
-        function resetIdleTimer() {
-            clearTimeout(idleTimer);
-            idleTimer = setTimeout(triggerLogout, IDLE_LIMIT);
-        }
-
-        ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
-            document.addEventListener(evt, resetIdleTimer, true);
-        });
-
-        resetIdleTimer();
-    })();
+    itemTS.on('change', updateSummary);
+    deptTS.on('change', updateSummary);
 </script>
-
 </body>
 </html>

@@ -1,115 +1,194 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Receive Item - IT Store</title>
+    <link rel="icon" type="image/jpeg" href="/logo.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <style>
-        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .navbar-custom { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
-        .card-modern { border: none; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
+
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom px-4 py-3 shadow-sm">
-    <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
-        <img src="/logo.jpg" alt="MGUMST Logo" height="38" class="bg-white p-1 rounded me-2 shadow-sm">
-        <span>IT Store Management</span>
-    </a>
-    <div class="ms-auto">
-        <a href="/" class="btn btn-light btn-sm fw-semibold"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
-    </div>
-</nav>
+    <div th:replace="~{fragments/layout :: navbar('receive')}"></div>
 
-<div class="container mt-4 mb-5">
-    <div class="card card-modern bg-white p-4 p-md-5 mx-auto" style="max-width: 900px;">
-        <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4">
-            <div>
-                <h4 class="fw-bold text-primary mb-1"><i class="bi bi-box-arrow-in-down me-2"></i>Receive Item from Store</h4>
-                <p class="text-muted small mb-0">Enter item details received from Central or General Store</p>
+    <div class="container mt-4 mb-5">
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-8 anim-up">
+                <div class="card card-modern p-4 p-md-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4">
+                        <div>
+                            <h4 class="fw-bold text-primary mb-1"><i class="bi bi-box-arrow-in-down me-2"></i>Receive
+                                Item into IT Store</h4>
+                            <p class="text-muted small mb-0">Register a serialized IT item received from Central or
+                                General Store</p>
+                        </div>
+                        <span
+                            class="badge bg-primary-subtle text-primary border border-primary-subtle py-2 px-3 rounded-pill mt-2 mt-md-0">
+                            <i class="bi bi-person-check-fill me-1"></i>
+                            Receiving as: <strong
+                                th:text="${currentUser.fullName + ' (' + currentUser.employeeId + ')'}"></strong>
+                        </span>
+                    </div>
+
+                    <div th:if="${errorMessage}" class="alert alert-danger py-2 px-3 rounded-3 mb-3">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                        <span th:text="${errorMessage}"></span>
+                    </div>
+
+                    <!-- Quick Item Presets -->
+                    <div class="mb-3">
+                        <span class="small text-muted fw-semibold d-block mb-2">
+                            <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quick Item Presets:
+                        </span>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="preset-chip" data-preset="Monitor 24-inch">Monitor</button>
+                            <button type="button" class="preset-chip" data-preset="Desktop PC">Desktop PC</button>
+                            <button type="button" class="preset-chip" data-preset="Laptop">Laptop</button>
+                            <button type="button" class="preset-chip" data-preset="Laser Printer">Printer</button>
+                            <button type="button" class="preset-chip" data-preset="Barcode Scanner">Scanner</button>
+                            <button type="button" class="preset-chip" data-preset="UPS 600VA">UPS</button>
+                            <button type="button" class="preset-chip" data-preset="Network Switch">Network
+                                Switch</button>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/receive}" th:object="${item}" method="post" data-loading-submit="true">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Serial Number *</label>
+                                <input type="text" id="serialInput" th:field="*{serialNumber}"
+                                    placeholder="e.g. SN-987654" class="form-control" required autofocus>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Item Name *</label>
+                                <input type="text" id="itemNameInput" th:field="*{itemName}"
+                                    placeholder="e.g. Dell Monitor 24-inch" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Model Number *</label>
+                                <input type="text" id="modelInput" th:field="*{modelNumber}" placeholder="e.g. P2422H"
+                                    class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Source Store *</label>
+                                <select id="sourceSelect" th:field="*{sourceStore}" class="form-select" required>
+                                    <option value="Central Store">Central Store</option>
+                                    <option value="General Store">General Store</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Vendor Name *</label>
+                                <input type="text" id="vendorInput" th:field="*{vendorName}"
+                                    placeholder="e.g. Tech Solutions Pvt Ltd" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Receive Date *</label>
+                                <input type="date" id="receiveDateInput" th:field="*{receiveDate}" class="form-control"
+                                    required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Remarks (Optional)</label>
+                                <textarea th:field="*{remarks}"
+                                    placeholder="Any additional note or condition details..." class="form-control"
+                                    rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary px-4 fw-semibold btn-anim">
+                                <i class="bi bi-check-circle me-1"></i>Save Received Item
+                            </button>
+                            <a href="/" class="btn btn-outline-secondary px-4 btn-anim">Cancel</a>
+                        </div>
+                    </form>
+                </div>
             </div>
-            <span class="badge bg-primary-subtle text-primary border border-primary py-2 px-3 rounded-pill mt-2 mt-md-0">
-                <i class="bi bi-person-check-fill me-1"></i>
-                Receiving as: <strong th:text="${currentUser.fullName + ' (' + currentUser.employeeId + ')'}"></strong>
-            </span>
+
+            <!-- Live Asset Label Preview -->
+            <!-- <div class="col-lg-4 anim-up anim-delay-2">
+            <div class="preview-card mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-info text-dark fw-semibold">LIVE ASSET PREVIEW</span>
+                    <i class="bi bi-upc-scan fs-4 opacity-75"></i>
+                </div>
+                <div class="mb-2">
+                    <small class="opacity-75 d-block">Serial Number</small>
+                    <h5 class="fw-bold mb-0 text-info" id="prevSerial">SN-XXXXXX</h5>
+                </div>
+                <div class="mb-2">
+                    <small class="opacity-75 d-block">Device &amp; Model</small>
+                    <div class="fw-semibold" id="prevItem">Item Name (Model)</div>
+                </div>
+                <div class="row g-2 pt-2 border-top border-light border-opacity-25 small">
+                    <div class="col-6">
+                        <span class="opacity-75 d-block">Source</span>
+                        <strong id="prevSource">Central Store</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="opacity-75 d-block">Vendor</span>
+                        <strong id="prevVendor">—</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-modern p-3 small text-muted">
+                <div class="fw-bold text-dark mb-1"><i class="bi bi-lightbulb text-warning me-1"></i>Quick Tips</div>
+                <ul class="mb-0 ps-3">
+                    <li>Each entry records one unique serialized unit.</li>
+                    <li>Receive date defaults automatically to today.</li>
+                    <li>Click any preset chip above to speed up item entry.</li>
+                </ul>
+            </div>
+        </div> -->
         </div>
-
-        <div th:if="${errorMessage}" class="alert alert-danger py-2">
-            <i class="bi bi-exclamation-triangle-fill me-1"></i>
-            <span th:text="${errorMessage}"></span>
-        </div>
-
-        <form th:action="@{/receive}" th:object="${item}" method="post">
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Serial Number *</label>
-                    <input type="text" th:field="*{serialNumber}" placeholder="e.g. SN-987654" class="form-control" required>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Item Name *</label>
-                    <input type="text" th:field="*{itemName}" placeholder="e.g. Dell Monitor 24-inch" class="form-control" required>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Model Number *</label>
-                    <input type="text" th:field="*{modelNumber}" placeholder="e.g. P2422H" class="form-control" required>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Source Store *</label>
-                    <select th:field="*{sourceStore}" class="form-select" required>
-                        <option value="Central Store">Central Store</option>
-                        <option value="General Store">General Store</option>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Vendor Name *</label>
-                    <input type="text" th:field="*{vendorName}" placeholder="e.g. Tech Solutions Pvt Ltd" class="form-control" required>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Receive Date *</label>
-                    <input type="date" th:field="*{receiveDate}" class="form-control" required>
-                </div>
-                <div class="col-12">
-                    <label class="form-label small fw-semibold">Remarks (Optional)</label>
-                    <textarea th:field="*{remarks}" placeholder="Any additional note or condition details..." class="form-control" rows="2"></textarea>
-                </div>
-            </div>
-
-            <div class="mt-4 pt-3 border-top d-flex gap-2">
-                <button type="submit" class="btn btn-primary px-4 fw-semibold">
-                    <i class="bi bi-check-circle me-1"></i>Save Received Item
-                </button>
-                <a href="/" class="btn btn-outline-secondary px-4">Cancel</a>
-            </div>
-        </form>
     </div>
-</div>
 
-<!-- Auto Logout after 5 Minutes of Inactivity -->
-<form id="autoLogoutForm" th:action="@{/logout}" method="post" style="display:none;"></form>
-<script>
-    (function() {
-        const IDLE_LIMIT = 15 * 60 * 1000;
-        let idleTimer;
+    <div th:replace="~{fragments/layout :: commonOverlays}"></div>
 
-        function triggerLogout() {
-            document.getElementById('autoLogoutForm').submit();
-        }
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+    <script>
+        (function () {
+            const dateEl = document.getElementById('receiveDateInput');
+            if (dateEl && !dateEl.value) {
+                dateEl.value = new Date().toISOString().slice(0, 10);
+            }
 
-        function resetIdleTimer() {
-            clearTimeout(idleTimer);
-            idleTimer = setTimeout(triggerLogout, IDLE_LIMIT);
-        }
+            const serialEl = document.getElementById('serialInput');
+            const nameEl = document.getElementById('itemNameInput');
+            const modelEl = document.getElementById('modelInput');
+            const sourceEl = document.getElementById('sourceSelect');
+            const vendorEl = document.getElementById('vendorInput');
 
-        // माउस हिलाने, क्लिक करने, टाइप करने या स्क्रॉल करने पर टाइमर रीसेट होगा
-        ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
-            document.addEventListener(evt, resetIdleTimer, true);
-        });
+            function updatePreview() {
+                document.getElementById('prevSerial').textContent = serialEl.value.trim() || 'SN-XXXXXX';
+                const nm = nameEl.value.trim() || 'Item Name';
+                const md = modelEl.value.trim() || 'Model';
+                document.getElementById('prevItem').textContent = `${nm} (${md})`;
+                document.getElementById('prevSource').textContent = sourceEl.value || 'Central Store';
+                document.getElementById('prevVendor').textContent = vendorEl.value.trim() || '—';
+            }
 
-        // पेज लोड होते ही टाइमर शुरू करें
-        resetIdleTimer();
-    })();
-</script>
+            [serialEl, nameEl, modelEl, sourceEl, vendorEl].forEach(el => {
+                if (el) el.addEventListener('input', updatePreview);
+            });
+            if (sourceEl) sourceEl.addEventListener('change', updatePreview);
 
+            document.querySelectorAll('.preset-chip[data-preset]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    nameEl.value = btn.getAttribute('data-preset');
+                    updatePreview();
+                    modelEl.focus();
+                });
+            });
+
+            updatePreview();
+        })();
+    </script>
 </body>
+
 </html>
